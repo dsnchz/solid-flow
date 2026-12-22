@@ -19,6 +19,9 @@ export { expect };
 /** Navigate to a playground example and wait for the first node to be measured. */
 export const gotoExample = async (page: Page, example: string, params = ""): Promise<void> => {
   await page.goto(`/?example=${example}${params}`);
+  // The examples are a chunk of their own, which the page's load event does not wait for. On a slow
+  // machine it would use up the time that the nodes have to be measured.
+  await expect(page.locator(".solid-flow").first()).toBeAttached({ timeout: 20_000 });
   await expect(page.locator(".solid-flow__node").first()).toHaveCSS("visibility", "visible");
 };
 
