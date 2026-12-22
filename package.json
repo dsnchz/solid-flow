@@ -78,6 +78,7 @@
   "scripts": {
     "build": "tsdown",
     "build:watch": "tsdown --watch",
+    "build:playground": "vite build --config vite.config.playground.ts",
     "dev": "vite",
     "format": "oxfmt --check",
     "format:fix": "oxfmt",
@@ -87,7 +88,7 @@
     "pkg:version": "changeset version && node scripts/sync-jsr-version.mjs && oxfmt jsr.json CHANGELOG.md",
     "pkg:publish": "bun run build && changeset publish",
     "pkg:publish:jsr": "bun run build && bunx jsr publish",
-    "serve": "vite preview",
+    "serve": "vite preview --config vite.config.playground.ts",
     "start": "vite",
     "test": "vitest run",
     "test:cov": "vitest run --coverage",

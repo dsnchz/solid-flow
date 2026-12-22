@@ -25,7 +25,12 @@ export const AppStateBar = () => {
 
   return (
     <header style={HEADER_STYLE}>
-      <div style={{ "margin-right": "1rem", "font-weight": "700" }}>Solid Flow</div>
+      <a
+        href={location.pathname}
+        style={{ "margin-right": "1rem", "font-weight": "700", color: "inherit" }}
+      >
+        Solid Flow
+      </a>
       <select
         value={exampleKey()}
         style={{

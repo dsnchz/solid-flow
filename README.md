@@ -13,6 +13,8 @@
 
 A SolidJS port of [React Flow](https://reactflow.dev/) and [Svelte Flow](https://svelteflow.dev/): build node-based editors, diagrams, and interactive graphs with the same battle-tested gesture system ([@xyflow/system](https://github.com/xyflow/xyflow)) and an API designed around Solid's fine-grained reactivity.
 
+**[Live playground](https://dsnchz.github.io/solid-flow/)** · [37 examples](https://dsnchz.github.io/solid-flow/?example=QuickStart)
+
 ## Version pairing
 
 | Solid Flow | SolidJS         | Status                                       |
@@ -675,7 +677,10 @@ commands.getNodeConnections({ nodeId: "a", type: "source" });
 
 ## Examples
 
-The repository ships a playground with 35+ runnable examples — custom nodes and edges, edge reconnection, drag & drop, subflows, validation, minimap customization, a 10k-node stress test, accessibility, and more:
+**[Try the live playground](https://dsnchz.github.io/solid-flow/)**: its first page is a node editor that paints, with a live preview in every node.
+The [37 examples](https://dsnchz.github.io/solid-flow/?example=QuickStart) are online too.
+
+The repository ships that playground with 35+ runnable examples — custom nodes and edges, edge reconnection, drag & drop, subflows, validation, minimap customization, a 10k-node stress test, accessibility, and more:
 
 ```bash
 bun install

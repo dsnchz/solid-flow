@@ -1,0 +1,490 @@
+.home {
+  --panel: rgb(17 17 20 / 93%);
+  --edge: rgb(255 255 255 / 13%);
+  --text: #f2f1ee;
+  --quiet: #a3a19b;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: #0d0d0f;
+  font:
+    13px/1.45 ui-sans-serif,
+    system-ui,
+    sans-serif;
+}
+.home *,
+.home *::before {
+  box-sizing: border-box;
+}
+.home .painting {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+:where(.home) button:not(.solid-flow__controls-button),
+.home select,
+.home nav a {
+  font: inherit;
+  color: var(--text);
+  background: rgb(255 255 255 / 7%);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 5px 10px;
+}
+.home button {
+  cursor: pointer;
+}
+:where(.home) button:not(.solid-flow__controls-button):hover,
+.home nav a:hover {
+  background: rgb(255 255 255 / 15%);
+}
+.home :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* The flow is see-through: the picture is behind it. */
+.home .solid-flow {
+  position: absolute;
+  inset: 0;
+  background: none;
+  --xy-background-color: transparent;
+  --xy-background-pattern-color: rgb(255 255 255 / 22%);
+  --xy-minimap-background-color: rgb(17 17 20 / 90%);
+  --xy-minimap-mask-background-color: rgb(0 0 0 / 45%);
+  --xy-controls-button-background-color: rgb(17 17 20 / 93%);
+  --xy-controls-button-border-color: rgb(255 255 255 / 13%);
+}
+.home .solid-flow,
+.home .side,
+.home .loose {
+  transition: opacity 0.35s;
+}
+.home.bare .solid-flow,
+.home.bare .side,
+.home.bare .loose {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+.home .solid-flow__minimap {
+  bottom: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.home .solid-flow__attribution {
+  display: none;
+}
+.home .solid-flow__controls {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.picture {
+  width: 208px;
+  color: var(--text);
+  background: var(--panel);
+  border-radius: 14px;
+  padding-bottom: 8px;
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 14px 34px rgb(0 0 0 / 42%);
+}
+.solid-flow__node.selected .picture {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 14px 34px rgb(0 0 0 / 42%);
+}
+.home .solid-flow__node-picture {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.picture h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.picture h2::before,
+.shelf h3::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--group);
+}
+.preview {
+  position: relative;
+  height: 116px;
+}
+.preview canvas {
+  display: block;
+  width: 208px;
+  height: 116px;
+  background: #000;
+}
+.inputs {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--quiet);
+}
+.inputs li {
+  position: relative;
+  padding: 1px 14px;
+}
+.inputs li.wired {
+  color: var(--text);
+}
+.home .solid-flow__handle {
+  width: 13px;
+  height: 13px;
+  border: 2.5px solid #111114;
+  background: #fff;
+}
+.home .solid-flow__handle.source {
+  background: var(--group);
+}
+.home .inputs li:not(.wired) .solid-flow__handle {
+  background: #6d6b66;
+}
+.home .solid-flow__handle.connectingto.valid {
+  background: #7dffb0;
+  scale: 1.35;
+}
+.home .solid-flow__handle.connectingto:not(.valid) {
+  background: #ff5d5d;
+}
+.setting {
+  display: grid;
+  grid-template-columns: 56px 1fr 32px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 0;
+  font-size: 11.5px;
+  color: var(--quiet);
+}
+.setting output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.setting select {
+  grid-column: 2 / 4;
+  padding: 2px 4px;
+}
+.setting select option {
+  color: #111;
+}
+.setting input {
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  background: linear-gradient(to right, var(--group) var(--at), rgb(255 255 255 / 20%) var(--at))
+    center / 100% 3px no-repeat;
+  cursor: ew-resize;
+}
+.setting input::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+}
+.setting input::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  padding: 8px 12px 3px;
+}
+.home .swatches button {
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+}
+.home .swatches button[aria-pressed="true"] {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.node-tools {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel);
+  border-radius: 11px;
+  box-shadow: 0 0 0 1px var(--edge);
+}
+
+.wire path {
+  fill: none;
+}
+.wire .wire-case {
+  stroke: rgb(12 12 14 / 88%);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.home .wire .solid-flow__edge-path {
+  stroke: var(--group);
+  stroke-width: 3;
+}
+.wire .wire-flow {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 21;
+  animation: wire-flow 1s linear infinite;
+  pointer-events: none;
+}
+.solid-flow__edge.selected .wire-case,
+.solid-flow__edge:hover .wire-case,
+.wire.target .wire-case {
+  stroke: #fff;
+}
+.home .solid-flow__connection-path {
+  stroke: #fff;
+  stroke-width: 3;
+}
+/* The end of a wire is over the input it is in, or it could not be taken out of it. */
+.home .solid-flow__edge-labels {
+  z-index: 1002;
+}
+.home .solid-flow__edgeupdater {
+  cursor: grab;
+  border-radius: 50%;
+}
+@keyframes wire-flow {
+  from {
+    stroke-dashoffset: 21.1;
+  }
+}
+
+.side {
+  position: absolute;
+  z-index: 6;
+  top: 16px;
+  left: 16px;
+  width: 306px;
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 18px;
+  background: var(--panel);
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.side h1 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.side p {
+  margin: 10px 0 14px;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+.side nav {
+  display: flex;
+  gap: 5px;
+}
+.home .side nav a {
+  padding-inline: 9px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home .side nav .primary {
+  color: #111;
+  font-weight: 600;
+  background: #fff;
+}
+.home .install {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  color: var(--quiet);
+}
+.install code {
+  font:
+    11.5px/1.6 ui-monospace,
+    Menlo,
+    monospace;
+  color: var(--text);
+}
+.shelf {
+  margin-top: 16px;
+}
+.shelf-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+.shelf h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+.home .shelf button {
+  cursor: grab;
+}
+.home .shelf button:hover {
+  border-color: var(--group);
+}
+.numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 18px;
+  margin: 18px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--edge);
+  font-size: 11.5px;
+}
+.numbers div {
+  display: flex;
+  justify-content: space-between;
+}
+.numbers dt {
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.numbers dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.side .warning {
+  margin-bottom: 0;
+  color: #ffc27a;
+}
+
+.home .bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 16px;
+}
+.home .bar > button,
+.choices {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.home .bar > button:hover {
+  background: #3a3a40;
+}
+.choices {
+  display: flex;
+  padding: 2px;
+}
+.home .choices button {
+  background: none;
+  border-color: transparent;
+  color: var(--quiet);
+}
+.home .choices button[aria-pressed="true"] {
+  color: #111;
+  font-weight: 600;
+  background: #fff;
+}
+.loose {
+  position: absolute;
+  z-index: 7;
+  display: grid;
+  max-height: 290px;
+  overflow: auto;
+  width: 172px;
+  padding: 5px;
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 18px 40px rgb(0 0 0 / 50%);
+}
+.home .loose button {
+  text-align: left;
+  background: none;
+  border: 0;
+  border-left: 3px solid var(--group);
+  border-radius: 3px 7px 7px 3px;
+  margin: 1px 0;
+}
+.home .loose button:hover {
+  background: rgb(255 255 255 / 14%);
+}
+.home .back {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  background: var(--panel);
+}
+
+@media (max-width: 800px) {
+  .side {
+    top: 8px;
+    left: 8px;
+    width: calc(100% - 16px);
+    padding: 12px 14px;
+  }
+  .side h1 {
+    font-size: 26px;
+  }
+  .side p {
+    margin: 6px 0 9px;
+  }
+  .home .install,
+  .numbers,
+  .shelf h3 {
+    display: none;
+  }
+  /* One row of nodes, to swipe through. */
+  .shelf {
+    display: flex;
+    gap: 5px;
+    margin: 10px -14px 0;
+    padding: 0 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .shelf-group {
+    display: contents;
+  }
+  .home .shelf button {
+    flex: none;
+    border-color: var(--group);
+  }
+  .home .bar {
+    justify-content: center;
+    width: 100%;
+    margin: 0 0 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wire .wire-flow {
+    animation: none;
+  }
+}

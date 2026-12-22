@@ -1,33 +1,27 @@
-import { Errored } from "solid-js";
-import { Dynamic } from "@solidjs/web";
+import { Errored, lazy, Loading, Show } from "solid-js";
 
 import { SolidFlowProvider } from "@/index";
 
-import { AppStateBar } from "./AppStateBar";
-import { SolidFlowExamplesMap } from "./constants";
 import ErrorPage from "./ErrorPage";
 import { useExampleParam } from "./exampleParam";
 
+// Each loads by itself: the first page does not wait for 37 examples, nor they for it.
+const Home = lazy(() => import("./home/Home").then(({ Home }) => ({ default: Home })));
+const ExamplePage = lazy(() => import("./ExamplePage"));
+
 export const App = () => {
+  const [example] = useExampleParam();
   return (
     <Errored
       fallback={(e: () => unknown, r: () => void) => <ErrorPage error={e() as Error} reset={r} />}
     >
       <SolidFlowProvider>
-        <AppContent />
+        <Loading>
+          <Show when={example()} fallback={<Home />}>
+            <ExamplePage />
+          </Show>
+        </Loading>
       </SolidFlowProvider>
     </Errored>
-  );
-};
-
-const AppContent = () => {
-  const [example] = useExampleParam();
-  const exampleKey = () => (example() as keyof typeof SolidFlowExamplesMap) || "Overview";
-
-  return (
-    <div style={{ display: "flex", "flex-direction": "column", width: "100vw", height: "100vh" }}>
-      <AppStateBar />
-      <Dynamic component={SolidFlowExamplesMap[exampleKey()]} />
-    </div>
   );
 };
