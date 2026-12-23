@@ -43,7 +43,7 @@ describe("EdgeLabel", () => {
   it("defaults x/y to 0 (also for explicit undefined) and renders no size", async () => {
     const { label } = await renderLabel(() => <EdgeLabel x={undefined}>text</EdgeLabel>);
     expect(label().textContent).toBe("text");
-    expect(label().style.transform).toBe("translate(-50%, -50%) translate(0px,0px)");
+    expect(label().style.transform).toBe("translate(-50%, -50%) translate(0px)");
     expect(label().style.width).toBe("");
     expect(label().style.pointerEvents).toBe("all");
     expect(label().getAttribute("role")).toBe("button");
@@ -65,7 +65,7 @@ describe("EdgeLabel", () => {
         text
       </EdgeLabel>
     ));
-    expect(label().style.transform).toContain("translate(10px,20px)");
+    expect(label().style.transform).toContain("translate(10px, 20px)");
     expect(label().style.width).toBe("80px");
     expect(label().style.height).toBe("30px");
     expect(label().classList.contains("solid-flow__edge-label")).toBe(true);
@@ -76,7 +76,7 @@ describe("EdgeLabel", () => {
 
     setX(40);
     flush();
-    expect(label().style.transform).toContain("translate(40px,20px)");
+    expect(label().style.transform).toContain("translate(40px, 20px)");
   });
 
   it("puts extra attributes on the element, reactively", async () => {

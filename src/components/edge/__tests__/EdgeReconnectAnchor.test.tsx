@@ -158,7 +158,7 @@ describe("EdgeReconnectAnchor props", () => {
     ));
     expect(element().style.width).toBe("25px");
     expect(element().style.height).toBe("25px");
-    expect(element().style.transform).toContain("translate(10px,20px)");
+    expect(element().style.transform).toContain("translate(10px, 20px)");
 
     const sized = await renderAnchor(() => <EdgeReconnectAnchor type="source" size={40} />);
     expect(sized.element().style.width).toBe("40px");

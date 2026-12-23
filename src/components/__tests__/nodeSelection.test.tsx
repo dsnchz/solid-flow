@@ -58,7 +58,7 @@ describe("NodeSelection wrapper bounds", () => {
     expect(el).not.toBeNull();
     expect(el.style.width).toBe("350px");
     expect(el.style.height).toBe("250px");
-    expect(el.style.transform).toBe("translate(0px, 0px)");
+    expect(el.style.transform).toBe("translate(0px)");
   });
 
   it("follows a selected row's position write (the per-frame drag path)", () => {
@@ -73,6 +73,6 @@ describe("NodeSelection wrapper bounds", () => {
     flush();
     expect(wrapper()!.style.width).toBe("150px");
     expect(wrapper()!.style.height).toBe("70px");
-    expect(wrapper()!.style.transform).toBe("translate(50px, 0px)");
+    expect(wrapper()!.style.transform).toBe("translate(50px)");
   });
 });

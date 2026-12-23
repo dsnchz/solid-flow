@@ -124,7 +124,7 @@ describe("BaseEdge", () => {
     flush();
     const el = container.querySelector<HTMLElement>(".solid-flow__edge-label")!;
     expect(el.textContent).toBe("hello");
-    expect(el.style.transform).toContain("translate(10px,20px)");
+    expect(el.style.transform).toContain("translate(10px, 20px)");
 
     setLabel(undefined);
     flush();
