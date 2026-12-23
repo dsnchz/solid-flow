@@ -13,7 +13,9 @@
 
 A SolidJS port of [React Flow](https://reactflow.dev/) and [Svelte Flow](https://svelteflow.dev/): build node-based editors, diagrams, and interactive graphs with the same battle-tested gesture system ([@xyflow/system](https://github.com/xyflow/xyflow)) and an API designed around Solid's fine-grained reactivity.
 
-**[Live playground](https://dsnchz.github.io/solid-flow/)** · [37 examples](https://dsnchz.github.io/solid-flow/?example=QuickStart)
+[![A node editor that paints, made with solid-flow](https://raw.githubusercontent.com/dsnchz/solid-flow/HEAD/assets/solid-flow-playground.jpg)](https://dsnchz.github.io/solid-flow/)
+
+**[Try it live](https://dsnchz.github.io/solid-flow/)** · [37 examples](https://dsnchz.github.io/solid-flow/?example=QuickStart)
 
 ## Version pairing
 
