@@ -15,7 +15,7 @@ const harness = (initial: GraphSeedSource) =>
     const [config, setConfig] = createSignal<GraphSeedSource>(initial);
     const stores = createSeededGraphStores(initial, config);
     flush();
-    return { ...stores, setConfig, dispose };
+    return Object.assign(stores, { setConfig, dispose });
   });
 
 describe("createSeededGraphStores (headless)", () => {

@@ -395,12 +395,6 @@ export const Home = () => {
           onReconnectEnd={(_event, edge, _type, state) => {
             if (!state.isValid) setEdges((all) => all.filter((e) => e.id !== edge.id));
           }}
-          onDelete={(gone) => {
-            // The stores are this page's: what is deleted on the screen is still in them.
-            const ids = new Set([...gone.nodes, ...gone.edges].map((element) => element.id));
-            setNodes((all) => all.filter((n) => !ids.has(n.id)));
-            setEdges((all) => all.filter((e) => !ids.has(e.id)));
-          }}
           onPaneClick={() => setLoose(undefined)}
           onMoveStart={() => setLoose(undefined)}
           onDragOver={(event) => {

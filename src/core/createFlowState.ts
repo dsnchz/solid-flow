@@ -191,10 +191,8 @@ export const createFlowState = <NodeType extends Node = Node, EdgeType extends E
   // Graph-membership seeding: the controlled/uncontrolled policy lives in
   // core/stores/seeding.ts (headless-tested); it creates the two writable
   // roots and the reset/late-adoption effects.
-  const { nodesStore, setNodesStore, edgesStore, setEdgesStore } = createSeededGraphStores<
-    NodeType,
-    EdgeType
-  >(props, config);
+  const graph = createSeededGraphStores<NodeType, EdgeType>(props, config);
+  const { setNodesStore, setEdgesStore } = graph;
 
   // The measurements root: DOM-derived per-node state (measured dimensions,
   // handle bounds), written only by the measurement ingest below. Kept apart
@@ -252,7 +250,7 @@ export const createFlowState = <NodeType extends Node = Node, EdgeType extends E
   // rows read it for `internals.isParent`.
   const parentIds = createParentIds<NodeType>({
     get nodes() {
-      return nodesStore;
+      return graph.nodesStore;
     },
   });
   const internalNodes = createInternalNodes<NodeType>({
@@ -264,7 +262,7 @@ export const createFlowState = <NodeType extends Node = Node, EdgeType extends E
       return lazyRows();
     },
     get nodes() {
-      return nodesStore;
+      return graph.nodesStore;
     },
     get measurements() {
       return measurementsStore;
@@ -337,9 +335,12 @@ export const createFlowState = <NodeType extends Node = Node, EdgeType extends E
   // measurement write — every NodeResizer frame (rc.7 HUGE_FAN_IN, bench
   // round 16); an enumeration of the record per measurement batch is O(n)
   // per batch.
-  const nodesInitialized = createMemo(() => nodesStore.length > 0 && unmeasuredNodes.size() === 0, {
-    name: "nodesInitialized",
-  });
+  const nodesInitialized = createMemo(
+    () => graph.nodesStore.length > 0 && unmeasuredNodes.size() === 0,
+    {
+      name: "nodesInitialized",
+    },
+  );
 
   /**********************************************************************************/
   /*                                                                                */
@@ -378,7 +379,7 @@ export const createFlowState = <NodeType extends Node = Node, EdgeType extends E
   // otherwise reads it before initialization.
   const edgeLookup = createEdgeLookup<EdgeType>({
     get edges() {
-      return edgesStore;
+      return graph.edgesStore;
     },
   });
   // The node view and the bounds are LAZY: a memo is eager by default and
@@ -482,10 +483,10 @@ export const createFlowState = <NodeType extends Node = Node, EdgeType extends E
       return minZoom();
     },
     get edges(): EdgeType[] {
-      return edgesStore;
+      return graph.edgesStore;
     },
     get nodes(): NodeType[] {
-      return nodesStore;
+      return graph.nodesStore;
     },
     get nodesConnectable() {
       return nodesConnectable();
@@ -635,7 +636,7 @@ export const createFlowState = <NodeType extends Node = Node, EdgeType extends E
   // Value-equal: a write that replaces rows but keeps their ids (a measuring
   // pass writing back into a controlled array) keeps the list, so the
   // renderer, the row index and the measurement GC do not re-run.
-  const visibleNodeIds = createMemo(() => rowIds(nodesStore), {
+  const visibleNodeIds = createMemo(() => rowIds(graph.nodesStore), {
     equals: sameIds,
     name: "visibleNodeIds",
   });
@@ -706,7 +707,7 @@ export const createFlowState = <NodeType extends Node = Node, EdgeType extends E
 
   // Same membership-vs-layout split as visibleNodeIds; unresolved edges are
   // filtered by the renderer's per-row guard (their resolved row is null).
-  const visibleEdgeIds = createMemo(() => rowIds(edgesStore), {
+  const visibleEdgeIds = createMemo(() => rowIds(graph.edgesStore), {
     equals: sameIds,
     name: "visibleEdgeIds",
   });

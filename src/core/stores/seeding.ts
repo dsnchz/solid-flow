@@ -1,4 +1,13 @@
-import { createEffect, createStore, DEV, isPending, untrack } from "solid-js";
+import {
+  $PROXY,
+  createEffect,
+  createSignal,
+  createStore,
+  DEV,
+  isPending,
+  type StoreSetter,
+  untrack,
+} from "solid-js";
 
 import type { Edge, Node } from "@/types";
 
@@ -17,6 +26,39 @@ export type GraphSeedSource<NodeType extends Node = Node, EdgeType extends Edge 
   readonly edges?: readonly EdgeType[];
   readonly defaultNodes?: readonly NodeType[];
   readonly defaultEdges?: readonly EdgeType[];
+};
+
+const isStore = (rows: object) => $PROXY in rows;
+
+/** A store over `from`; when that is a store itself, writes go through to it. */
+const storeOver = <T extends object>(from: T[]) => {
+  const [rows, setRows] = createStore<T[]>(from);
+  return { from, rows, setRows };
+};
+
+/**
+ * One axis' rows, and the store behind them. A store created over the user's
+ * store writes through to it, which is the controlled contract (moves,
+ * `addNodes`, deletions reach the user's store). That holds only for the store
+ * it was created over: rows put into an existing one are copied by slot, so
+ * its membership writes stay in the flow, and the user's next write undoes
+ * them. A user store that arrives later (every flow in a SolidFlowProvider,
+ * a `nodes` prop that switches stores) therefore replaces the store behind
+ * the axis; writing it into the one before would also overwrite that store,
+ * which is the user's too.
+ */
+const createAxis = <T extends object>(seed: T[]) => {
+  const [backing, setBacking] = createSignal(storeOver(seed));
+  const setRows: StoreSetter<T[]> = (write) => untrack(backing).setRows(write);
+  return {
+    rows: () => backing().rows,
+    setRows,
+    adopt: (next: T[]) => {
+      const { from } = untrack(backing);
+      if (from === next || !(isStore(from) || isStore(next))) setRows(() => next);
+      else setBacking(storeOver(next));
+    },
+  } as const;
 };
 
 /**
@@ -90,10 +132,10 @@ export const createSeededGraphStores = <NodeType extends Node = Node, EdgeType e
   // are seeded by the node store factories instead.
   const copyNodeRows = (rows: readonly NodeType[] | undefined): NodeType[] =>
     (rows ?? []).map((row) => seedNodeRow({ ...row }));
-  const [nodesStore, setNodesStore] = createStore<NodeType[]>(
+  const nodesAxis = createAxis<NodeType>(
     (seedNodes ?? (nodeDefaultsPending ? [] : copyNodeRows(props.defaultNodes))) as NodeType[],
   );
-  const [edgesStore, setEdgesStore] = createStore<EdgeType[]>(
+  const edgesAxis = createAxis<EdgeType>(
     (seedEdges ?? (edgeDefaultsPending ? [] : copyRows(props.defaultEdges))) as EdgeType[],
   );
 
@@ -122,7 +164,7 @@ export const createSeededGraphStores = <NodeType extends Node = Node, EdgeType e
     ({ next }) => {
       if (!next) return;
       nodeSeedAdopted = true;
-      setNodesStore(() => next);
+      nodesAxis.adopt(next);
     },
     { defer: true, name: "controlledNodesReset" },
   );
@@ -135,7 +177,7 @@ export const createSeededGraphStores = <NodeType extends Node = Node, EdgeType e
     ({ next }) => {
       if (!next) return;
       edgeSeedAdopted = true;
-      setEdgesStore(() => next);
+      edgesAxis.adopt(next);
     },
     { defer: true, name: "controlledEdgesReset" },
   );
@@ -163,7 +205,7 @@ export const createSeededGraphStores = <NodeType extends Node = Node, EdgeType e
       if (box) box.rows = undefined;
       if (rows && !nodeSeedAdopted && untrack(() => config().nodes) === undefined) {
         nodeSeedAdopted = true;
-        setNodesStore(() => rows);
+        nodesAxis.setRows(() => rows);
       }
     },
     { name: "defaultNodesAdoption" },
@@ -178,11 +220,21 @@ export const createSeededGraphStores = <NodeType extends Node = Node, EdgeType e
       if (box) box.rows = undefined;
       if (rows && !edgeSeedAdopted && untrack(() => config().edges) === undefined) {
         edgeSeedAdopted = true;
-        setEdgesStore(() => rows);
+        edgesAxis.setRows(() => rows);
       }
     },
     { name: "defaultEdgesAdoption" },
   );
 
-  return { nodesStore, setNodesStore, edgesStore, setEdgesStore } as const;
+  // Getters: the store behind an axis can change, so read it where it is used.
+  return {
+    get nodesStore() {
+      return nodesAxis.rows();
+    },
+    setNodesStore: nodesAxis.setRows,
+    get edgesStore() {
+      return edgesAxis.rows();
+    },
+    setEdgesStore: edgesAxis.setRows,
+  } as const;
 };
