@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { onCleanup, type ParentProps } from "solid-js";
+import { onSettled, type ParentProps } from "solid-js";
 
 import { createSolidFlow } from "@/browser/createSolidFlow";
 import { typedSolidFlowContext } from "@/contexts/flow";
@@ -15,9 +15,9 @@ export const SolidFlowProvider = <NodeType extends Node = Node, EdgeType extends
   const _props = propDefaults(props, getDefaultFlowStateProps());
   const solidFlow = createSolidFlow(_props);
 
-  onCleanup(() => {
-    solidFlow.actions.reset();
-  });
+  // A returned cleanup, not onCleanup: `reset` writes signals, which onCleanup
+  // may not do in development (Solid 2.0.5).
+  onSettled(() => () => solidFlow.actions.reset());
 
   // In Solid 2.0 the context object IS the provider component.
   const ContextProvider = typedSolidFlowContext<NodeType, EdgeType>();

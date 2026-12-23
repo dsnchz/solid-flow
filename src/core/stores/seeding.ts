@@ -1,3 +1,4 @@
+import { isServer } from "@solidjs/web";
 import {
   $PROXY,
   createEffect,
@@ -12,6 +13,7 @@ import {
 import type { Edge, Node } from "@/types";
 
 import { seedNodeRow } from "../nodeSeed";
+import { ownSetterOf } from "./ownSetter";
 
 /** A seed handed from an adoption effect's compute to its effect, which empties it. */
 type SeedBox<T> = { rows: T[] | undefined };
@@ -28,12 +30,35 @@ export type GraphSeedSource<NodeType extends Node = Node, EdgeType extends Edge 
   readonly defaultEdges?: readonly EdgeType[];
 };
 
-const isStore = (rows: object) => $PROXY in rows;
+const isStore = (rows: object): boolean => $PROXY in rows;
 
-/** A store over `from`; when that is a store itself, writes go through to it. */
+/** Makes `rows` hold what `next` does, writing only the slots that differ. */
+const replaceRows = <T>(rows: T[], next: readonly T[]) => {
+  for (let i = 0; i < next.length; i++) if (rows[i] !== next[i]) rows[i] = next[i]!;
+  if (rows.length !== next.length) rows.length = next.length;
+};
+
+/**
+ * The rows of `from` and a setter for them. A store is held inside one of our
+ * own, where it stays itself: reads follow it and writes land in it, whatever
+ * kind it is. (`createStore(from)` did the same up to Solid 2.0.4; since 2.0.5
+ * it makes an unconnected copy of an async, derived or optimistic store.)
+ */
 const storeOver = <T extends object>(from: T[]) => {
-  const [rows, setRows] = createStore<T[]>(from);
-  return { from, rows, setRows };
+  // Nothing writes on the server, where asking a pending store what it is suspends.
+  if (isServer || !isStore(from)) {
+    const [rows, setRows] = createStore<T[]>(from);
+    return { from, rows, setRows };
+  }
+  const own = ownSetterOf(from);
+  if (own) return { from, rows: from, setRows: own };
+  const [held, setHeld] = createStore({ rows: from });
+  const setRows: StoreSetter<T[]> = (write) =>
+    setHeld((draft) => {
+      const next = write(draft.rows);
+      if (next !== undefined && next !== draft.rows) replaceRows(draft.rows, next);
+    });
+  return { from, rows: untrack(() => held.rows), setRows };
 };
 
 /**
@@ -55,8 +80,10 @@ const createAxis = <T extends object>(seed: T[]) => {
     setRows,
     adopt: (next: T[]) => {
       const { from } = untrack(backing);
-      if (from === next || !(isStore(from) || isStore(next))) setRows(() => next);
-      else setBacking(storeOver(next));
+      if (isStore(next) || isStore(from)) {
+        // The same store needs nothing: its rows are read live.
+        if (from !== next) setBacking(storeOver(next));
+      } else setRows(() => next);
     },
   } as const;
 };

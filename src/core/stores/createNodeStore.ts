@@ -156,10 +156,11 @@ export const createNodeStore = <TUserNodeTypes extends NodeTypes = Record<string
  * The optimistic twin of {@link createNodeStore}'s async form: a guided-union
  * wrapper over `createOptimisticStore` for per-mutation server sync (write
  * the prediction in an `action`, `yield` the request, `refresh` to
- * reconcile). Purely a typing convenience — the flow composes with a raw
- * `createOptimisticStore` identically (flow-driven state lives in sidecars
- * and survives overlay reverts); this keeps the same `data`-narrowed-by-
- * `type` guidance as the other factories.
+ * reconcile). Keeps the same `data`-narrowed-by-`type` guidance as the other
+ * factories, and lets the flow's commands write to the store inside an action:
+ * since Solid 2.0.5 a raw `createOptimisticStore` takes writes from its own
+ * setter only. Otherwise the flow composes with a raw one identically
+ * (flow-driven state lives in sidecars and survives overlay reverts).
  */
 export function createOptimisticNodeStore<TUserNodeTypes extends NodeTypes = Record<string, never>>(
   nodes: NoInfer<NodesInput<TUserNodeTypes>>[],

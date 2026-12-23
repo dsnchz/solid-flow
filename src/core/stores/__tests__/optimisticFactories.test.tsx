@@ -9,7 +9,7 @@ import { createOptimisticEdgeStore, createOptimisticNodeStore } from "@/core";
 /**
  * Typed optimistic factories: thin guided-union wrappers over
  * `createOptimisticStore` (same narrowing as createNodeStore/createEdgeStore;
- * NOT load-bearing — a raw createOptimisticStore works identically, see
+ * load-bearing only for flow commands inside an action, see
  * optimisticCompat.test.tsx).
  */
 describe("createOptimisticNodeStore / createOptimisticEdgeStore", () => {

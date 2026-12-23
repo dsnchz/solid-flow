@@ -283,7 +283,7 @@ The pieces reinforce each other: the flow already _shows_ the draft, so no optim
 
 ### Per-mutation sync (optimistic stores)
 
-Prefer every mutation to be its own server round-trip? Pass an optimistic store as `nodes`/`edges` — fully supported, using the typed `createOptimisticNodeStore` / `createOptimisticEdgeStore` factories (same guided-union narrowing as the plain factories; a raw `createOptimisticStore` works identically):
+Prefer every mutation to be its own server round-trip? Pass an optimistic store as `nodes`/`edges` — fully supported, using the typed `createOptimisticNodeStore` / `createOptimisticEdgeStore` factories (same guided-union narrowing as the plain factories). A raw `createOptimisticStore` works too, except that flow commands such as `addNodes` cannot write to it inside an action on Solid 2.0.5 and later:
 
 ```tsx
 import { action, refresh } from "solid-js";

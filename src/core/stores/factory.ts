@@ -6,6 +6,8 @@ import {
   type StoreSetter,
 } from "solid-js";
 
+import { keepOwnSetter } from "./ownSetter";
+
 /**
  * The ONE runtime implementation behind all four typed store factories
  * (`createNodeStore` / `createEdgeStore` and their optimistic twins). The
@@ -52,6 +54,7 @@ export function createSeededOptimisticStore<T>(
 export function createSeededOptimisticStore<T>(
   input: SeedInput<T>,
 ): readonly [Store<T[]>, StoreSetter<T[]>] {
-  if (typeof input === "function") return createOptimisticStore<T[]>(input, []);
-  return createOptimisticStore<T[]>(input);
+  // The flow's own writes (commands inside an action) go through the setter.
+  if (typeof input === "function") return keepOwnSetter(createOptimisticStore<T[]>(input, []));
+  return keepOwnSetter(createOptimisticStore<T[]>(input));
 }

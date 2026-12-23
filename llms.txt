@@ -17,7 +17,7 @@ import "@dschz/solid-flow/style.css"; // required, import once (base.css: minima
 - Events are pointer events: `onNodePointerEnter` / `onNodePointerMove` / `onNodePointerLeave`, and the same for edges and the pane.
 - The color scheme follows the OS through CSS; `forceColorMode="light" | "dark"` pins one. Theme with `--xy-*` variables (set `--xy-node-background-color`, the name without `-default`). Library CSS sits in the `xyflow` cascade layer, so plain app rules override it.
 - Components run once (Solid): read reactive values in JSX or in computations; statements in a component body run a single time.
-- Optimistic stores work as `nodes` / `edges`: `createOptimisticNodeStore` / `createOptimisticEdgeStore` (typed like the plain factories; a raw `createOptimisticStore` works too). Optimistic adds render mid-action, and flow state survives reverts and reconciles. Draft-then-commit is the simpler default; see "Saving to a server".
+- Optimistic stores work as `nodes` / `edges`: `createOptimisticNodeStore` / `createOptimisticEdgeStore` (typed like the plain factories; a raw `createOptimisticStore` works too, but on Solid 2.0.5+ flow commands inside an action cannot write to it). Optimistic adds render mid-action, and flow state survives reverts and reconciles. Draft-then-commit is the simpler default; see "Saving to a server".
 
 Names that are not part of this API: `applyNodeChanges`, `applyEdgeChanges`, `useReactFlow`, `onNodeMouseEnter` and the other `Mouse` event names, `colorMode`, `colorModeSSR`, `useColorMode`.
 

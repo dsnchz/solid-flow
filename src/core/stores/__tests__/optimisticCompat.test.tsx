@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { settle } from "@/__tests__/settle";
 import { SolidFlow } from "@/components/SolidFlow";
 import { useInternalSolidFlow } from "@/contexts";
+import { createOptimisticNodeStore } from "@/core";
 import { useSolidFlow } from "@/hooks/useSolidFlow";
 import type { Node } from "@/types";
 
@@ -28,14 +29,20 @@ const makeNode = (id: string, x: number): Node => ({
  * dragSidecar, measuredSidecar.
  */
 describe("createOptimisticStore compat", () => {
-  const setup = async (server: { rows: Node[] }) => {
+  const setup = async (
+    server: { rows: Node[] },
+    create: typeof createOptimisticNodeStore | typeof createOptimisticStore = createOptimisticStore,
+  ) => {
     const api = {
       list: async () => server.rows.map((r) => ({ ...r })),
       add: async (node: Node) => {
         server.rows.push({ ...node });
       },
     };
-    const [nodes, setNodes] = createOptimisticStore<Node[]>(() => api.list(), []);
+    const [nodes, setNodes] = (create as typeof createOptimisticStore)<Node[]>(
+      () => api.list(),
+      [],
+    );
 
     let flowApi!: ReturnType<typeof useSolidFlow>;
     let internal!: ReturnType<typeof useInternalSolidFlow>;
@@ -156,9 +163,9 @@ describe("createOptimisticStore compat", () => {
   // store's second setter saw the row the first setter pushed as a HOLE, so
   // updateNode could not find the node addNodes just added); filed as
   // solidjs/solid#3665 and fixed in rc.10. Kept as the pin.
-  it("flow commands (with their flush boundaries) work inside an open action transaction", async () => {
+  const commandsInAnAction = async (create: Parameters<typeof setup>[1]) => {
     const server = { rows: [makeNode("a", 0)] };
-    const { api, nodes, flowApi, inDom, container } = await setup(server);
+    const { api, nodes, flowApi, inDom, container } = await setup(server, create);
 
     let releaseAdd!: () => void;
     const gate = new Promise<void>((resolve) => (releaseAdd = resolve));
@@ -180,5 +187,14 @@ describe("createOptimisticStore compat", () => {
     releaseAdd();
     await settle();
     expect(inDom("b")).toBe(true);
-  });
+  };
+
+  it("flow commands (with their flush boundaries) work inside an open action transaction", () =>
+    commandsInAnAction(createOptimisticNodeStore));
+
+  // Since solid-js 2.0.5 an optimistic store ignores writes made in any setter
+  // but its own, and a raw store reaches the flow without its setter. Passes
+  // again (so fails here) once Solid takes them: then drop `ownSetter.ts`.
+  it.fails("the same over a raw createOptimisticStore", () =>
+    commandsInAnAction(createOptimisticStore));
 });

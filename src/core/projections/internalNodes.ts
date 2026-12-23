@@ -9,6 +9,7 @@ import {
   type Accessor,
   createMemo,
   createProjection,
+  createRoot,
   getOwner,
   mapArray,
   onCleanup,
@@ -333,13 +334,15 @@ export const createInternalNodes = <NodeType extends Node = Node>(
     lazy: true,
     name: "internalNodes.rowIds",
   });
-  const owner = getOwner();
+  // A scope beside the rows: a memo created on an ancestor of the row that is
+  // running would take that ancestor's next child slot (Solid 2.0.5 reports it).
+  const presenceScope = createRoot(() => getOwner());
   const presenceById = new Map<string, Accessor<boolean>>();
   const presenceOf = (id: string): Accessor<boolean> => {
     let presence = presenceById.get(id);
     if (presence === undefined) {
       // Owned by the flow, not by the row that asked first: rows share it.
-      presence = runWithOwner(owner, () =>
+      presence = runWithOwner(presenceScope, () =>
         createMemo(() => rowIds().has(id), {
           lazy: true,
           unobserved: () => presenceById.delete(id),
@@ -363,22 +366,22 @@ export const createInternalNodes = <NodeType extends Node = Node>(
    */
   const linkedParent = (id: string, parentId: string | undefined) => {
     if (!parentId) return undefined;
-    // The walk decides from the registrations; bringing the mapArray up to
-    // date first registers rows created in the same write. Untracked: the
-    // presence reads below are the subscription (a stale presence read only
-    // costs a re-run, never a wrong link).
+    // Bringing the mapArray up to date first registers rows created in the
+    // same write. Untracked: the presence reads below are the subscription.
+    // An ancestor must be present AND registered: a removed row is still
+    // registered here, its cleanup runs after its dependents (Solid 2.0.5).
     untrack(rows);
     const parentEntry = entryById.get(parentId);
     const seen = new Set([id]);
     let entry = parentEntry;
     let ancestorId = parentId;
-    presenceOf(ancestorId)();
-    while (entry && !seen.has(ancestorId)) {
+    let present = presenceOf(ancestorId)();
+    while (present && entry && !seen.has(ancestorId)) {
       seen.add(ancestorId);
       const next = entry.item().parentId;
       if (!next) return parentEntry?.store.row ?? undefined;
       ancestorId = next;
-      presenceOf(ancestorId)();
+      present = presenceOf(ancestorId)();
       entry = entryById.get(ancestorId);
     }
     source.onError?.(
