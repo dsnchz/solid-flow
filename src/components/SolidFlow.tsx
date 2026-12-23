@@ -63,6 +63,28 @@ export const SolidFlow = <NodeType extends Node = Node, EdgeType extends Edge = 
   // the JSX below); the generic retyping lives in typedSolidFlowContext.
   const TypedSolidFlowContext = typedSolidFlowContext<NodeType, EdgeType>();
 
+  // Async-seed guard, rendered as a dynamic insert (returns null, shows
+  // nothing). While an async-seeded nodes/edges store is unresolved, the
+  // leaf reads throw NotReadyError, which reaches the user's <Loading>
+  // boundary. It must read the COMPONENT props (the user's stores), not the
+  // internal store: a provider-adopted flow's internal store is seeded
+  // before these props exist and never carries their not-readiness (the
+  // adoption effect just waits on it), and the flow's own reads happen
+  // inside For and projections, which hold their empty initial values —
+  // either way first-load pending state would silently render as an empty
+  // graph. An opaque call, not an inline expression, so the compiler cannot
+  // fold it away statically.
+  const asyncSeedGuard = () => {
+    void _props.nodes?.length;
+    void _props.edges?.length;
+    return null;
+  };
+  // The server asks before it builds anything. The guard suspends this
+  // component, which is then set up again, and Solid hands the second attempt
+  // the derived stores of the first by their ids: one that was still waiting
+  // when the first was dropped never settles, and the stream never ended.
+  if (isServer) asyncSeedGuard();
+
   const solidFlow = useContext(TypedSolidFlowContext) ?? createSolidFlow(_props);
   const { store, actions } = solidFlow;
 
@@ -135,23 +157,6 @@ export const SolidFlow = <NodeType extends Node = Node, EdgeType extends Edge = 
         : undefined,
     (params) => untrack(() => _props.onSelectionChange)?.(params),
   );
-
-  // Async-seed guard, rendered as a dynamic insert (returns null, shows
-  // nothing). While an async-seeded nodes/edges store is unresolved, the
-  // leaf reads throw NotReadyError, which reaches the user's <Loading>
-  // boundary. It must read the COMPONENT props (the user's stores), not the
-  // internal store: a provider-adopted flow's internal store is seeded
-  // before these props exist and never carries their not-readiness (the
-  // adoption effect just waits on it), and the flow's own reads happen
-  // inside For and projections, which hold their empty initial values —
-  // either way first-load pending state would silently render as an empty
-  // graph. An opaque call, not an inline expression, so the compiler cannot
-  // fold it away statically.
-  const asyncSeedGuard = () => {
-    void _props.nodes?.length;
-    void _props.edges?.length;
-    return null;
-  };
 
   const rootStyle = (): JSX.CSSProperties => ({
     width: toPxString(_props.width),

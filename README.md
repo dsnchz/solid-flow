@@ -598,7 +598,8 @@ The 1.0.0 column runs the library defaults, CSS culling on. 0.2.6 has no culling
 - **Background, Controls, MiniMap and NodeResizer** render on the server; the MiniMap shows one shape per node from the declared dimensions.
 - **NodeToolbar** does not render on the server: it portals into the mounted flow, and appears on hydration.
 - **Culling** is off on the server (there is no viewport to be off-screen of), so every element is in the markup — `onlyRenderVisibleElements` included. The client takes over once the container is measured: hydration claims every element, then the off-screen ones unmount.
-- **Async-seeded stores** suspend the render to the nearest `<Loading>` boundary while pending, exactly as on the client.
+- **Async-seeded stores** suspend the render to the nearest `<Loading>` boundary while pending, exactly as on the client: `renderToStream` sends the fallback first and the flow once its data is there.
+- **Inside a `SolidFlowProvider`**, give the provider the graph as well (`<SolidFlowProvider nodes={nodes} edges={edges}>`). Without it the flow's nodes and edges are not in the server markup and appear on hydration: the provider renders before the flow inside it.
 
 The SSR test lane (`bun run test:ssr`) pins each of these against the server builds.
 
