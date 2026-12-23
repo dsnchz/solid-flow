@@ -1,5 +1,11 @@
 # @dschz/solid-flow
 
+## 1.0.4
+
+### Patch Changes
+
+- f199f97: Fixed: streaming a flow from the server (`renderToStream`) never ended when its `nodes` or `edges` came from an async, live or optimistic store. The page stayed on the `<Loading>` fallback. The flow now follows the fallback as soon as its data is there, and hydrates.
+
 ## 1.0.3
 
 ### Patch Changes
