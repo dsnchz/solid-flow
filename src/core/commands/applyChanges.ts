@@ -13,6 +13,7 @@ import type { SelectionDelta } from "./selection";
 
 /** The flow's own row writers, which the appliers reuse. */
 export type ChangeWriters<NodeType extends Node, EdgeType extends Edge> = {
+  readonly writeNodePosition: (id: string, position: XYPosition) => void;
   readonly writeNodePositions: (
     items: Map<string, Pick<NodeDragItem, "position">>,
     dragging: boolean,
@@ -90,12 +91,7 @@ export const createChangeAppliers = <NodeType extends Node, EdgeType extends Edg
           const { position } = change;
           if (!position) break;
           if (change.dragging === undefined) {
-            // Not a drag frame: a plain field write, as updateNode does.
-            rest.push(() =>
-              writers.writeNode(change.id, {
-                position: { x: position.x, y: position.y },
-              } as Partial<NodeType>),
-            );
+            rest.push(() => writers.writeNodePosition(change.id, position));
           } else {
             (change.dragging ? dragged : released).set(change.id, { position });
           }

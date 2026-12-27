@@ -179,10 +179,10 @@ export const renderResizeControl = <NodeType extends Node = Node>(
               // Child changes carry only a position: keep their size.
               if (nodeChange.width !== undefined) node.width = nodeChange.width;
               if (nodeChange.height !== undefined) node.height = nodeChange.height;
-              node.position = {
-                x: nodeChange.position?.x ?? node.position.x,
-                y: nodeChange.position?.y ?? node.position.y,
-              };
+              if (nodeChange.position) {
+                node.position.x = nodeChange.position.x;
+                node.position.y = nodeChange.position.y;
+              }
             }
             return undefined;
           });

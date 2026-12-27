@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { settle } from "@/__tests__/settle";
 import { SolidFlow } from "@/components/SolidFlow";
 import { useSolidFlow } from "@/hooks/useSolidFlow";
-import type { Node } from "@/types";
+import type { Node, OnNodesChange } from "@/types";
 
 import { NodeResizer } from "../NodeResizer";
 
@@ -31,11 +31,17 @@ vi.mock("@xyflow/system", async (importOriginal) => {
 
 const ResizableNode = () => <NodeResizer />;
 
-const renderFlow = async (nodes: Node[]) => {
+const renderFlow = async (nodes: Node[], onNodesChange?: OnNodesChange) => {
   let api!: ReturnType<typeof useSolidFlow>;
   const Probe = () => ((api = useSolidFlow()), null);
   render(() => (
-    <SolidFlow nodes={nodes} nodeTypes={{ resizable: ResizableNode }} width={800} height={600}>
+    <SolidFlow
+      nodes={nodes}
+      onNodesChange={onNodesChange}
+      nodeTypes={{ resizable: ResizableNode }}
+      width={800}
+      height={600}
+    >
       <Probe />
     </SolidFlow>
   ));
@@ -45,6 +51,33 @@ const renderFlow = async (nodes: Node[]) => {
 };
 
 describe("NodeResizeControl onChange", () => {
+  it.each([false, true])(
+    "resizes from the left in place (onNodesChange: %s)",
+    async (withCallback) => {
+      const { node } = await renderFlow(
+        [
+          {
+            id: "a",
+            type: "resizable",
+            position: { x: 50, y: 10 },
+            data: {},
+            width: 100,
+            height: 40,
+          },
+        ],
+        withCallback ? vi.fn() : undefined,
+      );
+      const before = node("a").position;
+
+      resizer.onChange.get("a")!({ x: 30, y: 10, width: 120, height: 40 }, []);
+      await settle();
+
+      expect(node("a").position).toEqual({ x: 30, y: 10 });
+      expect(node("a").width).toBe(120);
+      expect(node("a").position).toBe(before);
+    },
+  );
+
   it("keeps a repositioned child's size when its parent resizes from the top-left", async () => {
     const { node } = await renderFlow([
       {

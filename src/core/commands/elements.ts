@@ -321,6 +321,16 @@ export const createElementCommands = <NodeType extends Node, EdgeType extends Ed
 
   /** The raw writers onNodesChange / onEdgesChange apply through (core/commands/applyChanges.ts). */
   const raw = {
+    // Resize and other non-drag changes keep position readers subscribed
+    // to individual coordinates without touching the drag overlay.
+    writeNodePosition: (id: string, position: XYPosition) => {
+      setNodesStore((nodes) => {
+        const row = nodeIndex.get(nodes, id);
+        if (!row) return;
+        row.position.x = position.x;
+        row.position.y = position.y;
+      });
+    },
     writeNodePositions,
     writeNode,
     writeEdge,
