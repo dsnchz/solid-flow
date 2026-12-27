@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { createRoot, createSignal, flush } from "solid-js";
+import { createRoot, createSignal, createStore, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Node } from "@/types";
@@ -51,6 +51,18 @@ describe("createSeededGraphStores (headless)", () => {
     h.setConfig({ defaultNodes: [node("a")] });
     flush();
     expect(h.nodesStore.map((n) => n.id)).toEqual(["a", "added"]);
+    h.dispose();
+  });
+
+  it("a position write stays in the draft when defaults come from a store", () => {
+    const [defaults] = createStore([node("a")]);
+    const h = harness({ defaultNodes: defaults });
+    h.setNodesStore((draft) => {
+      draft[0]!.position.x = 10;
+    });
+    flush();
+    expect(h.nodesStore[0]!.position.x).toBe(10);
+    expect(defaults[0]!.position.x).toBe(0);
     h.dispose();
   });
 

@@ -5,6 +5,7 @@ import type { Node } from "@/types";
 
 import type { ChangeQueue } from "./changes";
 import type { NodeMeasurements, NodeMeasurementWrite } from "./projections/internalNodes";
+import { writePositionChange } from "./resizePosition";
 import type { RowIndex } from "./rowIndex";
 
 export type MeasurementIngestDeps<NodeType extends Node> = {
@@ -107,8 +108,8 @@ export const createMeasurementIngest = <NodeType extends Node>({
 
   /**
    * Writes measured dimension/position changes into the user graph: the
-   * measuring pass's, and onNodesChange's `dimensions` (which may also set
-   * `width` / `height`, and `resizing`).
+   * measuring pass's, and onNodesChange's resize positions and dimensions
+   * (which may also set `width` / `height`, and `resizing`).
    */
   const writeNodeChanges = (changes: (DimensionChange | PositionChange)[]) => {
     if (changes.length === 0) return;
@@ -147,7 +148,7 @@ export const createMeasurementIngest = <NodeType extends Node>({
             break;
           }
           case "position":
-            node.position = change.position ?? node.position;
+            writePositionChange(node, change);
             break;
         }
       }

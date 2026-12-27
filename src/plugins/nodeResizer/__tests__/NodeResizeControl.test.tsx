@@ -78,6 +78,46 @@ describe("NodeResizeControl onChange", () => {
     },
   );
 
+  it.each([false, true])(
+    "does not move a second node sharing the same position (onNodesChange: %s)",
+    async (withCallback) => {
+      const position = { x: 50, y: 10 };
+      const { node } = await renderFlow(
+        [
+          { id: "a", type: "resizable", position, data: {}, width: 100, height: 40 },
+          { id: "b", position, data: {}, width: 100, height: 40 },
+        ],
+        withCallback ? vi.fn() : undefined,
+      );
+      resizer.onChange.get("a")!({ x: 30, y: 10, width: 120, height: 40 }, []);
+      await settle();
+      expect(node("a").position.x).toBe(30);
+      expect(node("b").position.x).toBe(50);
+    },
+  );
+
+  it("lets onNodesChange drop the position while keeping the resize", async () => {
+    const { node } = await renderFlow(
+      [
+        {
+          id: "a",
+          type: "resizable",
+          position: { x: 50, y: 10 },
+          data: {},
+          width: 100,
+          height: 40,
+        },
+      ],
+      (changes) => {
+        for (const change of changes.getByType("position")) changes.remove(change);
+      },
+    );
+    resizer.onChange.get("a")!({ x: 30, y: 10, width: 120, height: 40 }, []);
+    await settle();
+    expect(node("a").position.x).toBe(50);
+    expect(node("a").width).toBe(120);
+  });
+
   it("keeps a repositioned child's size when its parent resizes from the top-left", async () => {
     const { node } = await renderFlow([
       {
@@ -129,12 +169,14 @@ describe("NodeResizeControl onChange", () => {
       { id: "z", position: { x: 300, y: 300 }, data: {}, width: 70, height: 20 },
     ]);
 
+    const before = node("a").position;
     resizer.onChange.get("a")!({ width: 140, height: 60 }, []);
     flush();
 
     expect(node("a").position).toEqual({ x: 0, y: 0 });
     expect(node("a").width).toBe(140);
     expect(node("a").height).toBe(60);
+    expect(node("a").position).toBe(before);
     expect(node("z").position).toEqual({ x: 300, y: 300 });
     expect(node("z").width).toBe(70);
     expect(node("z").height).toBe(20);

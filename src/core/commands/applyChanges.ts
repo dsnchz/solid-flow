@@ -3,24 +3,25 @@ import type {
   EdgeChangeset,
   NodeChangeset,
   NodeDragItem,
+  PositionChange,
   XYPosition,
 } from "@xyflow/system";
 
 import type { Edge, Node } from "@/types";
 
 import type { FlowCommands } from "../flowState";
+import { isResizePosition } from "../resizePosition";
 import type { SelectionDelta } from "./selection";
 
 /** The flow's own row writers, which the appliers reuse. */
 export type ChangeWriters<NodeType extends Node, EdgeType extends Edge> = {
-  readonly writeNodePosition: (id: string, position: XYPosition) => void;
   readonly writeNodePositions: (
     items: Map<string, Pick<NodeDragItem, "position">>,
     dragging: boolean,
   ) => void;
   readonly writeNode: FlowCommands<NodeType, EdgeType>["updateNode"];
   readonly writeEdge: FlowCommands<NodeType, EdgeType>["updateEdge"];
-  readonly writeNodeChanges: (changes: DimensionChange[]) => void;
+  readonly writeNodeChanges: (changes: (DimensionChange | PositionChange)[]) => void;
   readonly writeSelectionDelta: (kind: "nodes" | "edges", delta: SelectionDelta) => void;
   readonly insertNodes: (added: readonly { item: NodeType; index?: number }[]) => void;
   readonly insertEdges: (added: readonly { item: EdgeType; index?: number }[]) => void;
@@ -90,8 +91,16 @@ export const createChangeAppliers = <NodeType extends Node, EdgeType extends Edg
         case "position": {
           const { position } = change;
           if (!position) break;
-          if (change.dragging === undefined) {
-            rest.push(() => writers.writeNodePosition(change.id, position));
+          if (change.dragging === undefined && isResizePosition(change)) {
+            // Keep the order relative to field writes, without a drag overlay.
+            rest.push(() => writers.writeNodeChanges([change]));
+          } else if (change.dragging === undefined) {
+            // Not a drag frame: a plain field write, as updateNode does.
+            rest.push(() =>
+              writers.writeNode(change.id, {
+                position: { x: position.x, y: position.y },
+              } as Partial<NodeType>),
+            );
           } else {
             (change.dragging ? dragged : released).set(change.id, { position });
           }

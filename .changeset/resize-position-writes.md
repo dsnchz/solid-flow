@@ -2,4 +2,4 @@
 "@dschz/solid-flow": patch
 ---
 
-Update node coordinates in place during resize. This avoids Solid's `IMMUTABLE_UPDATE_IN_STORE` diagnostic and keeps readers of an unchanged coordinate from rerunning, with or without `onNodesChange`.
+Resizing a node from the left or top no longer invalidates readers of an unchanged coordinate. Shared positions stay independent during resize, and resizing a draft seeded from `defaultNodes` leaves the source store alone.
