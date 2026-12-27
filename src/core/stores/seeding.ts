@@ -154,11 +154,13 @@ export const createSeededGraphStores = <NodeType extends Node = Node, EdgeType e
   // write-through IS the contract.
   const copyRows = <T extends object>(rows: readonly T[] | undefined): T[] =>
     (rows ?? []).map((row) => ({ ...row }));
+  // Drag and resize write x/y in place. A shallow copy alone would
+  // still write through a position proxy supplied by defaultNodes.
   // Uncontrolled node rows leave the copy with `measured` seeded (see
   // core/nodeSeed.ts); controlled rows are the user's own objects and
   // are seeded by the node store factories instead.
   const copyNodeRows = (rows: readonly NodeType[] | undefined): NodeType[] =>
-    (rows ?? []).map((row) => seedNodeRow({ ...row }));
+    (rows ?? []).map((row) => seedNodeRow({ ...row, position: { ...row.position } }));
   const nodesAxis = createAxis<NodeType>(
     (seedNodes ?? (nodeDefaultsPending ? [] : copyNodeRows(props.defaultNodes))) as NodeType[],
   );

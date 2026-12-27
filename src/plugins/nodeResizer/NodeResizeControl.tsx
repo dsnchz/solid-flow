@@ -5,7 +5,6 @@ import {
   type OnResize,
   type OnResizeEnd,
   type OnResizeStart,
-  positionChange,
   type ShouldResize,
   XYResizer,
   type XYResizerChange,
@@ -15,6 +14,7 @@ import { createEffect, createSignal, type ParentProps, untrack } from "solid-js"
 
 import { cx, extraKeysOf, extrasOf, spreadExtras } from "@/components/internal/dom";
 import { useInternalSolidFlow, useNodeId } from "@/contexts";
+import { positionOwners, resizePositionChange, writeResizePosition } from "@/core/resizePosition";
 import type { Node, ResizeControlVariant } from "@/types";
 
 import type { NodeResizerProps } from "./NodeResizer";
@@ -122,6 +122,8 @@ export const renderResizeControl = <NodeType extends Node = Node>(
     (el) => {
       if (!el) return;
 
+      let owners: ReturnType<typeof positionOwners> | undefined;
+      const positions = () => (owners ??= positionOwners(store.nodes));
       const instance = XYResizer({
         domNode: el,
         // Read once, as Svelte Flow creates its XYResizer in onMount: a
@@ -141,7 +143,7 @@ export const renderResizeControl = <NodeType extends Node = Node>(
             const id = nodeId();
             const list: NodeChange<NodeType>[] = [];
             if (change.x !== undefined && change.y !== undefined) {
-              list.push(positionChange(id, { x: change.x, y: change.y }));
+              list.push(resizePositionChange(id, { x: change.x, y: change.y }, positions()));
             }
             if (change.width !== undefined && change.height !== undefined) {
               list.push({
@@ -153,7 +155,7 @@ export const renderResizeControl = <NodeType extends Node = Node>(
               });
             }
             for (const childChange of childChanges) {
-              list.push(positionChange(childChange.id, childChange.position));
+              list.push(resizePositionChange(childChange.id, childChange.position, positions()));
             }
             flowChanges.nodes.queue(list);
             return;
@@ -179,10 +181,9 @@ export const renderResizeControl = <NodeType extends Node = Node>(
               // Child changes carry only a position: keep their size.
               if (nodeChange.width !== undefined) node.width = nodeChange.width;
               if (nodeChange.height !== undefined) node.height = nodeChange.height;
-              node.position = {
-                x: nodeChange.position?.x ?? node.position.x,
-                y: nodeChange.position?.y ?? node.position.y,
-              };
+              if (nodeChange.position) {
+                writeResizePosition(node, nodeChange.position, positions());
+              }
             }
             return undefined;
           });
@@ -190,6 +191,7 @@ export const renderResizeControl = <NodeType extends Node = Node>(
         // The resize end clears `resizing`; only described with onNodesChange
         // set (the direct path never sets it).
         onEnd: ({ width, height }) => {
+          owners = undefined;
           if (!flowChanges.nodes.active()) return;
           flowChanges.nodes.queue([
             { id: nodeId(), type: "dimensions", resizing: false, dimensions: { width, height } },
